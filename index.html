@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medidor de Ruido</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="card">
+        <header>
+            <h1>Medidor de Ruido</h1>
+        </header>
+        <div class="display">
+            <span id="level">0</span>
+            <span class="unit">dB</span>
+        </div>
+        <div class="visualizer-container">
+            <div id="bar"></div>
+        </div>
+        <div class="controls">
+            <button id="startBtn">Iniciar</button>
+            <button id="pauseBtn" style="display: none; background: #64748b;">Pausar</button>
+        </div>
+        <p id="status">Haz clic para comenzar</p>
+    </div>
+    <script src="./scrip.js"></script>
+</body>
+
+</html>

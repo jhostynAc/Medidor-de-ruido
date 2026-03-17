@@ -1,0 +1,77 @@
+:root {
+    --primary: #00ff88;
+    --bg: #0f172a;
+    --card-bg: #1e293b;
+}
+
+body {
+    background-color: var(--bg);
+    color: white;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.card {
+    background: var(--card-bg);
+    padding: 2rem;
+    border-radius: 24px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    width: 300px;
+}
+
+.display {
+    margin: 30px 0;
+}
+
+#level {
+    font-size: 5rem;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.unit {
+    font-size: 1.5rem;
+    color: #64748b;
+}
+
+.visualizer-container {
+    background: #334155;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+#bar {
+    height: 100%;
+    width: 0%;
+    background: var(--primary);
+    transition: width 0.1s ease, background 0.2s;
+}
+
+button {
+    background: var(--primary);
+    color: #020617;
+    border: none;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+#status {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-top: 15px;
+}
