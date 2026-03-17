@@ -5,6 +5,12 @@ const bar = document.getElementById('bar');
 const statusText = document.getElementById('status');
 
 let isPaused = false;
+let audioContext;
+let analyser;
+let dataArray;
+
+// Ajuste de calibración aproximado para micrófonos estándar
+const CALIBRATION_OFFSET = 90; 
 
 pauseBtn.addEventListener('click', () => {
     isPaused = !isPaused; 
@@ -16,14 +22,17 @@ pauseBtn.addEventListener('click', () => {
 startBtn.addEventListener('click', async () => {
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
         
         const source = audioContext.createMediaStreamSource(stream);
-        const analyser = audioContext.createAnalyser();
-        analyser.fftSize = 256;
+        analyser = audioContext.createAnalyser();
+        
+        // fftSize de 2048 para una captura de tiempo estable
+        analyser.fftSize = 2048; 
         source.connect(analyser);
 
-        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        // Usamos Float32Array para capturar amplitudes reales (-1 a 1)
+        dataArray = new Float32Array(analyser.frequencyBinCount);
         
         startBtn.style.display = 'none';
         pauseBtn.style.display = 'inline-block';
@@ -31,28 +40,49 @@ startBtn.addEventListener('click', async () => {
 
         function update() {
             if (!isPaused) {
-                analyser.getByteFrequencyData(dataArray);
-                let sum = 0;
+                // Capturamos la onda en el dominio del tiempo
+                analyser.getFloatTimeDomainData(dataArray);
+
+                // 1. Cálculo de RMS (Energía real de la señal)
+                let sumSquares = 0;
                 for (let i = 0; i < dataArray.length; i++) {
-                    sum += dataArray[i];
+                    sumSquares += dataArray[i] * dataArray[i];
                 }
-                let average = sum / dataArray.length;
-                let db = Math.round(average); 
+                let rms = Math.sqrt(sumSquares / dataArray.length);
 
-                levelDisplay.innerText = db;
-                bar.style.width = Math.min(db * 1.5, 100) + "%";
+                // 2. Conversión a Decibelios (Logarítmico)
+                // 1e-6 evita el error de logaritmo de cero en silencio absoluto
+                let db = 20 * Math.log10(rms + 1e-6);
+
+                // 3. Aplicar offset para valores positivos (aprox. 30dB - 100dB)
+                let finalDb = Math.round(db + CALIBRATION_OFFSET);
                 
-                if(db > 70) levelDisplay.style.color = "#ff4757";
-                else if(db > 40) levelDisplay.style.color = "#ffa502";
-                else levelDisplay.style.color = "#00ff88";
-            }
+                // Limitar el rango visual
+                if (finalDb < 0) finalDb = 0;
+                if (finalDb > 120) finalDb = 120;
 
+                // Actualizar Interfaz
+                levelDisplay.innerText = finalDb;
+                bar.style.width = Math.min(finalDb, 100) + "%";
+                
+                // Colores dinámicos
+                if(finalDb > 85) {
+                    levelDisplay.style.color = "#ff4757"; 
+                    bar.style.background = "#ff4757";
+                } else if(finalDb > 55) {
+                    levelDisplay.style.color = "#ffa502";
+                    bar.style.background = "#ffa502";
+                } else {
+                    levelDisplay.style.color = "#00ff88";
+                    bar.style.background = "#00ff88";
+                }
+            }
             requestAnimationFrame(update);
         }
 
         update();
 
     } catch (err) {
-        alert("Error: " + err.message);
+        alert("Error al acceder al micrófono: " + err.message);
     }
 });
